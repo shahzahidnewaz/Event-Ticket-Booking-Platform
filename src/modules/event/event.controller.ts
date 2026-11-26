@@ -8,6 +8,7 @@ import {
   deleteEvent,
 } from "./event.service";
 import { AppError } from "../../utils/AppError";
+import { parseId } from "../../utils/parseId";
 
 export const createEventHandler = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -43,8 +44,8 @@ export const getAllEventsHandler = async (req: Request, res: Response, next: Nex
 
 export const getSingleEventHandler = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const id = parseInt(String(req.params.id), 10);
-    if (isNaN(id)) return next(new AppError("Invalid event id", 400));
+    const id = parseId(req.params.id);
+    if (!id) return next(new AppError("Invalid event id", 400));
 
     const event = await getSingleEvent(id);
     res.status(200).json({ success: true, message: "Event retrieved successfully", data: event });
@@ -55,8 +56,8 @@ export const getSingleEventHandler = async (req: Request, res: Response, next: N
 
 export const updateEventHandler = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const id = parseInt(String(req.params.id), 10);
-    if (isNaN(id)) return next(new AppError("Invalid event id", 400));
+    const id = parseId(req.params.id);
+    if (!id) return next(new AppError("Invalid event id", 400));
 
     const parsed = updateEventSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -76,8 +77,8 @@ export const updateEventHandler = async (req: Request, res: Response, next: Next
 
 export const deleteEventHandler = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const id = parseInt(String(req.params.id), 10);
-    if (isNaN(id)) return next(new AppError("Invalid event id", 400));
+    const id = parseId(req.params.id);
+    if (!id) return next(new AppError("Invalid event id", 400));
 
     await deleteEvent(id, req.user!.id);
     res.status(200).json({ success: true, message: "Event deleted successfully", data: null });

@@ -16,6 +16,14 @@ export const errorHandler = (
     return;
   }
 
+  if (err instanceof SyntaxError && "body" in err) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid JSON payload",
+    });
+    return;
+  }
+
   res.status(500).json({
     success: false,
     message: "Internal Server Error",

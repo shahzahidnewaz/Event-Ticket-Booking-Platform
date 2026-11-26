@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { createBookingSchema } from "./booking.validation";
 import { bookTickets, getUserBookings, cancelBooking } from "./booking.service";
 import { AppError } from "../../utils/AppError";
+import { parseId } from "../../utils/parseId";
 
 export const createBookingHandler = async (
   req: Request,
@@ -54,8 +55,8 @@ export const cancelBookingHandler = async (
   next: NextFunction
 ) => {
   try {
-    const id = parseInt(String(req.params.id), 10);
-    if (isNaN(id)) return next(new AppError("Invalid booking id", 400));
+    const id = parseId(req.params.id);
+    if (!id) return next(new AppError("Invalid booking id", 400));
 
     const booking = await cancelBooking(id, req.user!.id);
     res.status(200).json({
