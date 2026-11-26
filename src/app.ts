@@ -2,12 +2,14 @@ import express, { Request, Response } from "express";
 import { errorHandler } from "./middleware/error.middleware";
 import { AppError } from "./utils/AppError";
 import authRoutes from "./modules/auth/auth.routes";
+import eventRoutes from "./modules/event/event.routes";
 
 const app = express();
 
 app.use(express.json());
 
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/events", eventRoutes);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({
