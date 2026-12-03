@@ -1,4 +1,5 @@
 import pool from "../../config/db";
+import { AppError } from "../../utils/AppError";
 
 export const findEventById = async (eventId: number) => {
   const result = await pool.query("SELECT * FROM events WHERE id = $1", [eventId]);
@@ -15,10 +16,13 @@ export const createBookingWithSeats = async (
   try {
     await client.query("BEGIN");
 
-    await client.query(
-      "UPDATE events SET available_seats = available_seats - $1, updated_at = NOW() WHERE id = $2",
+    const upd = await client.query(
+      "UPDATE events SET available_seats = available_seats - $1, updated_at = NOW() WHERE id = $2 AND available_seats >= $1",
       [ticketsBooked, eventId]
     );
+    if (upd.rowCount === 0) {
+      throw new AppError("Insufficient available seats for this event", 400);
+    }
 
     const result = await client.query(
       `INSERT INTO bookings (event_id, attendee_id, tickets_booked, total_price, status)
@@ -77,9 +81,12 @@ export const cancelBookingWithSeats = async (
     await client.query("BEGIN");
 
     const result = await client.query(
-      "UPDATE bookings SET status = 'cancelled', updated_at = NOW() WHERE id = $1 RETURNING *",
+      "UPDATE bookings SET status = 'cancelled', updated_at = NOW() WHERE id = $1 AND status = 'confirmed' RETURNING *",
       [bookingId]
     );
+    if (result.rowCount === 0) {
+      throw new AppError("Booking is already cancelled", 409);
+    }
 
     await client.query(
       "UPDATE events SET available_seats = available_seats + $1, updated_at = NOW() WHERE id = $2",

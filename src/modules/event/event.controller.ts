@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { createEventSchema, updateEventSchema } from "./event.validation";
+import { createEventSchema } from "./event.validation";
 import {
   createEvent,
   getAllEvents,
@@ -59,16 +59,8 @@ export const updateEventHandler = async (req: Request, res: Response, next: Next
     const id = parseId(req.params.id);
     if (!id) return next(new AppError("Invalid event id", 400));
 
-    const parsed = updateEventSchema.safeParse(req.body);
-    if (!parsed.success) {
-      const errors = parsed.error.issues.map((e: { path: PropertyKey[]; message: string }) => ({
-        field: e.path.join("."),
-        message: e.message,
-      }));
-      return next(new AppError("Validation Error", 400, errors));
-    }
-
-    const event = await updateEvent(id, req.user!.id, parsed.data as Record<string, unknown>);
+    // Body validation now happens in the service, after the 404/403 checks
+    const event = await updateEvent(id, req.user!.id, req.body);
     res.status(200).json({ success: true, message: "Event updated successfully", data: event });
   } catch (err) {
     next(err);

@@ -8,6 +8,7 @@ import {
   countConfirmedBookings,
   deleteEventById,
 } from "./event.repository";
+import { updateEventSchema } from "./event.validation";
 
 export const createEvent = async (
   title: string,
@@ -37,11 +38,21 @@ export const getSingleEvent = async (id: number) => {
 export const updateEvent = async (
   id: number,
   organizerId: number,
-  updates: Record<string, unknown>
+  body: unknown
 ) => {
   const event = await findEventById(id);
   if (!event) throw new AppError("Event not found", 404);
   if (event.organizer_id !== organizerId) throw new AppError("Access denied", 403);
+
+  const parsed = updateEventSchema.safeParse(body);
+  if (!parsed.success) {
+    const errors = parsed.error.issues.map((e: { path: PropertyKey[]; message: string }) => ({
+      field: e.path.join("."),
+      message: e.message,
+    }));
+    throw new AppError("Validation Error", 400, errors);
+  }
+  const updates: Record<string, unknown> = { ...parsed.data };
 
   if (updates.total_seats !== undefined) {
     const sold = await countConfirmedBookings(id);
