@@ -3,7 +3,6 @@
 A modular backend REST API for managing community events, ticket reservations with seat-count inventory, and role-based event organization.
 
 - **Live Deployment URL:** https://eventhive-api-psi.vercel.app/
-- **Interview Video Link:** `<your-interview-video-link>`
 
 ---
 

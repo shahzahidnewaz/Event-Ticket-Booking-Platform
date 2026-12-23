@@ -59,7 +59,6 @@ export const updateEventHandler = async (req: Request, res: Response, next: Next
     const id = parseId(req.params.id);
     if (!id) return next(new AppError("Invalid event id", 400));
 
-    // Body validation now happens in the service, after the 404/403 checks
     const event = await updateEvent(id, req.user!.id, req.body);
     res.status(200).json({ success: true, message: "Event updated successfully", data: event });
   } catch (err) {
